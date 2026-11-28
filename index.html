@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a92332">
+  <meta name="description" content="소상공인을 위한 홈페이지 구축, 소프트웨어 개발, IT 인프라 상담">
+  <title>아이티아이즈 | 우리 가게의 디지털 파트너</title>
+  <style>
+    :root {
+      --red: #b52b3a;
+      --red-dark: #811c2b;
+      --red-pale: #fff0f0;
+      --ink: #20272d;
+      --muted: #68747c;
+      --line: #e8e9e9;
+      --paper: #fff;
+      --soft: #f7f8f8;
+      --green: #3d7866;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .site-header {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid rgb(32 39 45 / 7%);
+      background: rgb(255 255 255 / 94%);
+      backdrop-filter: blur(12px);
+    }
+    .nav { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--red-dark); font-size: 1.2rem; font-weight: 850; letter-spacing: -.045em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: white; background: linear-gradient(145deg, #d94852, #981e31); font-size: .8rem; letter-spacing: -.06em; }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: #536069; font-size: .9rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--red); }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 21px; border: 0; border-radius: 9px; color: white; background: var(--red); box-shadow: 0 7px 18px rgb(181 43 58 / 18%); font-weight: 750; cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; }
+    .button:hover { transform: translateY(-2px); background: var(--red-dark); box-shadow: 0 10px 24px rgb(181 43 58 / 24%); }
+    .button.small { min-height: 42px; padding: 0 17px; font-size: .88rem; }
+    .button.light { color: var(--red-dark); background: #fff; box-shadow: none; }
+    .button.light:hover { background: #fff5f4; }
+
+    .hero { position: relative; overflow: hidden; padding: 83px 0 88px; background: linear-gradient(115deg, #fff 4%, #fff8f7 56%, #fae7e5 100%); }
+    .hero::before { position: absolute; top: -230px; right: -120px; width: 650px; height: 650px; border: 1px solid rgb(181 43 58 / 10%); border-radius: 50%; content: ""; }
+    .hero::after { position: absolute; top: -140px; right: 30px; width: 490px; height: 490px; border: 1px solid rgb(181 43 58 / 8%); border-radius: 50%; content: ""; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 45px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; color: var(--red); font-size: .82rem; font-weight: 800; letter-spacing: .13em; }
+    .eyebrow::before { width: 22px; height: 2px; background: currentColor; content: ""; }
+    h1 { max-width: 600px; margin: 0; font-size: clamp(2.55rem, 5.2vw, 4.35rem); font-weight: 850; letter-spacing: -.075em; line-height: 1.2; }
+    h1 em { color: var(--red); font-style: normal; }
+    .hero-copy { max-width: 520px; margin: 22px 0 29px; color: #5f6a72; font-size: 1.08rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .hero-note { margin: 16px 0 0; color: #7b858b; font-size: .83rem; }
+    .visual { position: relative; min-height: 385px; }
+    .visual-glow { position: absolute; top: 37px; right: 10px; width: 365px; height: 300px; border-radius: 48% 52% 44% 56%; background: #f3d6d2; transform: rotate(-8deg); }
+    .browser-card { position: absolute; top: 53px; right: 5px; width: min(100%, 440px); overflow: hidden; border: 1px solid #f0dedb; border-radius: 16px; background: #fff; box-shadow: 0 25px 70px rgb(74 34 34 / 16%); transform: rotate(2deg); }
+    .browser-top { display: flex; height: 39px; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid #f0eded; background: #fbfafa; }
+    .browser-top i { width: 7px; height: 7px; border-radius: 50%; background: #efaaa8; }
+    .browser-top i:nth-child(2) { background: #edcf8b; }.browser-top i:nth-child(3) { background: #a7c8b4; }
+    .browser-content { padding: 21px; }
+    .mock-nav { display: flex; align-items: center; justify-content: space-between; color: #46515a; font-size: .65rem; font-weight: 750; }
+    .mock-logo { color: var(--red); font-size: .8rem; font-weight: 900; }
+    .mock-hero { position: relative; display: flex; min-height: 165px; align-items: center; margin-top: 19px; overflow: hidden; padding: 20px; border-radius: 10px; background: linear-gradient(120deg, #fce8e3, #fff4ee); }
+    .mock-hero::after { position: absolute; right: 15px; bottom: -22px; width: 140px; height: 140px; border: 16px solid rgb(181 43 58 / 12%); border-radius: 50%; content: ""; }
+    .mock-title { position: relative; z-index: 1; width: 60%; color: #3a3030; font-size: 1.16rem; font-weight: 850; letter-spacing: -.06em; line-height: 1.4; }
+    .mock-title span { color: var(--red); }
+    .mock-button { display: inline-block; margin-top: 13px; padding: 6px 11px; border-radius: 5px; color: #fff; background: var(--red); font-size: .57rem; }
+    .mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 13px; }
+    .mock-tile { height: 60px; border: 1px solid #f0eded; border-radius: 7px; background: linear-gradient(135deg, #fff, #f9f5f4); }
+    .mock-tile::before, .mock-tile::after { display: block; height: 5px; margin: 15px 9px 0; border-radius: 4px; background: #eadeda; content: ""; }
+    .mock-tile::after { width: 55%; margin-top: 7px; background: #f2eae7; }
+    .float-chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 12px 15px; border: 1px solid #f2e5e2; border-radius: 11px; background: #fff; box-shadow: 0 12px 28px rgb(74 34 34 / 10%); color: #47535a; font-size: .78rem; font-weight: 750; }
+    .float-chip span:first-child { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 9px; color: var(--red); background: #fff0ee; font-size: .95rem; }
+    .chip-one { top: 20px; left: -2px; }.chip-two { right: -5px; bottom: 30px; }
+
+    .trust-strip { border-bottom: 1px solid var(--line); background: #fff; }
+    .trust-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 23px 0; }
+    .trust-item { display: flex; align-items: center; justify-content: center; gap: 11px; color: #515c63; font-size: .9rem; font-weight: 700; }
+    .trust-item b { color: var(--red); font-size: 1.05rem; }
+    section { scroll-margin-top: 90px; }
+    .section { padding: 86px 0; }
+    .section.soft { background: var(--soft); }
+    .section-head { max-width: 680px; margin: 0 auto 38px; text-align: center; }
+    .section-label { margin: 0 0 8px; color: var(--red); font-size: .78rem; font-weight: 850; letter-spacing: .14em; }
+    h2 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.65rem); letter-spacing: -.065em; line-height: 1.3; }
+    .section-head > p:last-child { margin: 13px 0 0; color: var(--muted); }
+    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .service-card { position: relative; min-height: 270px; overflow: hidden; padding: 30px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 10px 28px rgb(31 42 49 / 4%); }
+    .service-icon { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 14px; color: var(--red); background: var(--red-pale); font-size: 1.35rem; }
+    .service-card h3 { margin: 21px 0 8px; font-size: 1.25rem; letter-spacing: -.04em; }
+    .service-card p { max-width: 430px; margin: 0; color: var(--muted); font-size: .94rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 21px; }
+    .tag { padding: 5px 9px; border-radius: 6px; color: #6b5960; background: #f7f3f3; font-size: .73rem; font-weight: 700; }
+    .service-number { position: absolute; top: 22px; right: 25px; color: #f3e8e7; font-size: 2.6rem; font-weight: 900; letter-spacing: -.08em; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .product-card { display: flex; min-height: 220px; flex-direction: column; align-items: flex-start; padding: 28px; border: 1px solid #f0d9d8; border-radius: 15px; background: linear-gradient(140deg, #fff 35%, #fff5f3); }
+    .product-kicker { color: var(--red); font-size: .74rem; font-weight: 850; letter-spacing: .12em; }
+    .product-card h3 { margin: 11px 0 8px; font-size: 1.35rem; letter-spacing: -.05em; }
+    .product-card p { margin: 0; color: var(--muted); font-size: .91rem; }
+    .product-link { margin-top: auto; padding-top: 22px; color: var(--red-dark); font-size: .84rem; font-weight: 800; }
+    .product-link span { padding-left: 5px; }
+
+    .benefit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .benefit { padding: 25px 22px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .benefit-no { color: #d78b91; font-size: .78rem; font-weight: 850; letter-spacing: .12em; }
+    .benefit h3 { margin: 12px 0 8px; font-size: 1.12rem; letter-spacing: -.04em; }
+    .benefit p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+    .cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .case-card { overflow: hidden; border: 1px dashed #d8c9c9; border-radius: 13px; background: #fff; }
+    .case-image { display: grid; min-height: 130px; place-items: center; color: #a68e91; background: repeating-linear-gradient(135deg, #faf5f4, #faf5f4 12px, #f4edec 12px, #f4edec 24px); font-size: .82rem; font-weight: 700; }
+    .case-info { padding: 17px; }
+    .case-info small { color: var(--red); font-size: .72rem; font-weight: 800; }
+    .case-info h3 { margin: 5px 0; font-size: 1rem; }
+    .case-info p { margin: 0; color: var(--muted); font-size: .81rem; }
+    .case-note { margin: 18px 0 0; color: #788188; text-align: center; font-size: .78rem; }
+
+    .contact-section { padding: 88px 0; background: linear-gradient(120deg, #941d2e, #bd3542 63%, #ca4e53); }
+    .contact-grid { display: grid; grid-template-columns: .85fr 1.15fr; align-items: start; gap: 55px; }
+    .contact-copy { color: #fff; }
+    .contact-copy .section-label { color: #ffd7d5; }
+    .contact-copy h2 { font-size: clamp(2rem, 4vw, 3rem); }
+    .contact-copy p { max-width: 420px; color: rgb(255 255 255 / 80%); }
+    .contact-points { display: grid; gap: 12px; margin-top: 28px; color: rgb(255 255 255 / 90%); font-size: .9rem; }
+    .contact-points span::before { margin-right: 9px; color: #ffd8d3; content: "✓"; font-weight: 900; }
+    .form-card { padding: 30px; border-radius: 16px; background: #fff; box-shadow: 0 22px 54px rgb(65 13 23 / 24%); }
+    .form-card h3 { margin: 0; font-size: 1.3rem; letter-spacing: -.04em; }
+    .form-card > p { margin: 5px 0 20px; color: var(--muted); font-size: .84rem; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; margin-bottom: 6px; font-size: .84rem; font-weight: 750; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #dfe2e3; border-radius: 8px; outline: none; color: var(--ink); background: #fff; }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgb(181 43 58 / 10%); }
+    .consent { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 17px; color: #69747b; font-size: .77rem; }
+    .consent input { margin-top: 4px; accent-color: var(--red); }
+    .form-submit { width: 100%; }
+    .form-hint, .form-message { margin: 12px 0 0; color: #7a858b; font-size: .75rem; }
+    .form-message { min-height: 1.3em; color: var(--green); font-weight: 750; }
+
+    .site-footer { padding: 28px 0; color: #d6dadd; background: #252c31; }
+    .footer-main { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .footer-brand { color: #fff; }
+    .footer-copy { margin: 6px 0 0; color: #aab2b7; font-size: .78rem; }
+    .footer-bottom { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 12%); color: #929da3; font-size: .72rem; }
+
+    @media (max-width: 800px) {
+      .nav { min-height: 68px; }
+      .nav-links { display: none; }
+      .hero { padding: 61px 0 60px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero-copy { max-width: 620px; }
+      .visual { width: min(100%, 510px); min-height: 350px; margin: 0 auto; }
+      .browser-card { right: 12px; }
+      .chip-one { left: 2px; }.chip-two { right: 4px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 25px; }
+      .contact-copy p { margin-bottom: 10px; }
+      .contact-points { grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: .78rem; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 32px, 1120px); }
+      .nav { min-height: 64px; }
+      .brand { font-size: 1.05rem; }
+      .brand-mark { width: 31px; height: 31px; }
+      .button.small { min-height: 39px; padding: 0 12px; font-size: .79rem; }
+      .hero { padding: 47px 0 42px; }
+      h1 { font-size: clamp(2.35rem, 11vw, 3.15rem); }
+      .hero-copy { margin: 16px 0 22px; font-size: .97rem; }
+      .hero-actions .button { flex: 1; min-width: 145px; padding: 0 12px; font-size: .9rem; }
+      .visual { min-height: 290px; }
+      .visual-glow { top: 36px; right: 0; width: 82%; height: 220px; }
+      .browser-card { top: 45px; right: 0; width: 88%; }
+      .browser-content { padding: 15px; }
+      .mock-hero { min-height: 125px; margin-top: 13px; padding: 15px; }
+      .mock-title { font-size: .98rem; }
+      .mock-tile { height: 48px; }
+      .float-chip { padding: 9px 11px; font-size: .69rem; }
+      .float-chip span:first-child { width: 25px; height: 25px; }
+      .chip-one { top: 9px; }.chip-two { bottom: 12px; }
+      .trust-items { grid-template-columns: 1fr; gap: 12px; padding: 18px 0; }
+      .trust-item { justify-content: flex-start; padding-left: 14%; font-size: .84rem; }
+      .section { padding: 62px 0; }
+      .section-head { margin-bottom: 27px; }
+      .section-head > p:last-child { font-size: .9rem; }
+      .service-grid, .product-grid, .benefit-grid, .cases { grid-template-columns: 1fr; }
+      .service-card { min-height: auto; padding: 24px; }
+      .service-card h3 { margin-top: 16px; }
+      .service-number { top: 16px; right: 19px; font-size: 2.1rem; }
+      .product-card { min-height: 190px; padding: 23px; }
+      .benefit { padding: 22px; }
+      .case-image { min-height: 105px; }
+      .contact-section { padding: 62px 0; }
+      .contact-points { grid-template-columns: 1fr; }
+      .form-card { padding: 23px 19px; }
+      .footer-main { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="아이티아이즈 홈">
+        <span class="brand-mark" aria-hidden="true">IT</span><span>아이티아이즈</span>
+      </a>
+      <nav class="nav-links" aria-label="주요 메뉴">
+        <a href="#services">서비스</a><a href="#products">제품</a><a href="#benefits">아이티아이즈의 장점</a><a href="#cases">고객 사례</a>
+      </nav>
+      <a class="button small" href="#consultation">무료 상담 신청 <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">YOUR DIGITAL PARTNER</p>
+          <h1>우리 가게의 온라인,<br><em>든든한 전문가</em>와 함께</h1>
+          <p class="hero-copy">홈페이지 제작부터 운영에 필요한 소프트웨어와 IT 인프라까지. 복잡한 디지털 업무를 아이티아이즈와 쉽게 시작하세요.</p>
+          <div class="hero-actions">
+            <a class="button" href="#consultation">무료 상담 신청 <span aria-hidden="true">→</span></a>
+            <a class="button light" href="#services">서비스 둘러보기</a>
+          </div>
+          <p class="hero-note">상담 신청 후 담당자가 필요한 내용을 함께 살펴봅니다.</p>
+        </div>
+        <div class="visual" aria-label="아이티아이즈가 제작하는 홈페이지 예시 그림">
+          <div class="visual-glow"></div>
+          <div class="float-chip chip-one"><span aria-hidden="true">✦</span>우리 가게 맞춤 홈페이지</div>
+          <div class="browser-card">
+            <div class="browser-top"><i></i><i></i><i></i></div>
+            <div class="browser-content">
+              <div class="mock-nav"><span class="mock-logo">우리동네 빵집</span><span>소개　메뉴　오시는 길</span></div>
+              <div class="mock-hero"><div class="mock-title">매일 굽는 행복,<br><span>오늘도 갓 구운 빵</span><br><span class="mock-button">메뉴 보러가기</span></div></div>
+              <div class="mock-tiles"><div class="mock-tile"></div><div class="mock-tile"></div><div class="mock-tile"></div></div>
+            </div>
+          </div>
+          <div class="float-chip chip-two"><span aria-hidden="true">✓</span>운영까지 차근차근 지원</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip" aria-label="지원 분야">
+      <div class="wrap trust-items">
+        <div class="trust-item"><b>01</b>홈페이지 구축과 리뉴얼</div>
+        <div class="trust-item"><b>02</b>업무에 맞춘 소프트웨어</div>
+        <div class="trust-item"><b>03</b>안정적인 IT 인프라</div>
+      </div>
+    </div>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">WHAT WE DO</p>
+          <h2>필요한 디지털 업무를<br>한곳에서 시작하세요</h2>
+          <p>가게의 규모와 운영 방식에 맞춰 필요한 것부터 함께 설계합니다.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-number" aria-hidden="true">01</span>
+            <div class="service-icon" aria-hidden="true">⌘</div>
+            <h3>소프트웨어 개발</h3>
+            <p>반복되는 업무를 줄이고 고객과 더 편하게 만날 수 있도록, 웹사이트와 예약·문의 기능을 맞춤 제작합니다.</p>
+            <div class="tag-row"><span class="tag">홈페이지</span><span class="tag">예약·문의</span><span class="tag">업무 자동화</span></div>
+          </article>
+          <article class="service-card">
+            <span class="service-number" aria-hidden="true">02</span>
+            <div class="service-icon" aria-hidden="true">▤</div>
+            <h3>IT 인프라 구축</h3>
+            <p>웹사이트와 서비스를 안정적으로 운영하도록 서버·클라우드 환경을 구성하고 관리 방안을 제안합니다.</p>
+            <div class="tag-row"><span class="tag">클라우드</span><span class="tag">서버 구성</span><span class="tag">운영 지원</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft" id="products">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">PRODUCTS</p>
+          <h2>쉽게 시작하는 아이티아이즈 제품</h2>
+          <p>소상공인의 온라인 운영에 필요한 기능을 알기 쉽게 담았습니다.</p>
+        </div>
+        <div class="product-grid">
+          <article class="product-card">
+            <span class="product-kicker">WEBSITE · CARE</span>
+            <h3>아이티아이즈 웹파트너</h3>
+            <p>가게 소개, 메뉴·서비스, 문의 동선을 한눈에 보여주는 홈페이지 구축·관리 패키지입니다.</p>
+            <a class="product-link" href="#consultation">내 가게에 맞는 구성 상담 <span>→</span></a>
+          </article>
+          <article class="product-card">
+            <span class="product-kicker">CLOUD · INFRA</span>
+            <h3>아이티아이즈 클라우드</h3>
+            <p>사이트와 업무 도구를 안정적으로 운영할 수 있도록 필요한 인프라를 구성하고 관리합니다.</p>
+            <a class="product-link" href="#consultation">운영 환경 상담하기 <span>→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benefits">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">WHY ITEYES</p>
+          <h2>아이티아이즈와 시작하면 좋은 세 가지</h2>
+          <p>필요한 만큼 정확하게, 이해하기 쉽게 함께합니다.</p>
+        </div>
+        <div class="benefit-grid">
+          <article class="benefit"><span class="benefit-no">BENEFIT 01</span><h3>우리 가게에 맞춘 제안</h3><p>정해진 틀을 먼저 권하기보다 현재 운영 방식과 필요한 기능부터 듣고 구성합니다.</p></article>
+          <article class="benefit"><span class="benefit-no">BENEFIT 02</span><h3>처음부터 운영까지</h3><p>기획과 제작뿐 아니라 공개 후 수정과 운영에 필요한 도움까지 이어갑니다.</p></article>
+          <article class="benefit"><span class="benefit-no">BENEFIT 03</span><h3>알기 쉬운 소통</h3><p>기술 용어는 쉽게 설명하고, 일정과 진행 상황을 투명하게 공유합니다.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft" id="cases">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">CUSTOMER STORIES</p>
+          <h2>고객과 함께 만든 변화</h2>
+          <p>실제 프로젝트 이미지와 고객 이야기를 이곳에 소개할 수 있습니다.</p>
+        </div>
+        <div class="cases">
+          <article class="case-card"><div class="case-image">고객 사례 이미지 자리</div><div class="case-info"><small>홈페이지 구축</small><h3>동네 매장 온라인 소개</h3><p>업종 · 적용 기능 · 프로젝트 기간을 입력해 주세요.</p></div></article>
+          <article class="case-card"><div class="case-image">고객 사례 이미지 자리</div><div class="case-info"><small>업무 소프트웨어</small><h3>예약·문의 관리 개선</h3><p>고객 과제와 적용 결과를 입력해 주세요.</p></div></article>
+          <article class="case-card"><div class="case-image">고객 사례 이미지 자리</div><div class="case-info"><small>인프라 운영</small><h3>안정적인 서비스 환경 구성</h3><p>운영 환경과 지원 내용을 입력해 주세요.</p></div></article>
+        </div>
+        <p class="case-note">※ 위 항목은 실제 고객 사례가 아닌 콘텐츠 교체용 자리표시자입니다.</p>
+      </div>
+    </section>
+
+    <section class="contact-section" id="consultation">
+      <div class="wrap contact-grid">
+        <div class="contact-copy">
+          <p class="section-label">LET'S TALK</p>
+          <h2>우리 가게에 필요한<br>디지털 변화, 상담해 보세요</h2>
+          <p>이름과 연락처를 남겨 주시면 홈페이지와 운영 환경에 필요한 내용을 함께 살펴봅니다.</p>
+          <div class="contact-points"><span>상담 비용 없이 문의 가능</span><span>필요한 서비스부터 안내</span><span>소상공인 맞춤 제안</span></div>
+        </div>
+        <form class="form-card" id="consult-form">
+          <h3>무료 상담 신청</h3>
+          <p>간단한 정보를 남겨 주세요.</p>
+          <div class="field"><label for="name">이름 <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" autocomplete="name" placeholder="이름을 입력해 주세요" required></div>
+          <div class="field"><label for="phone">연락처 <span aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678" pattern="[0-9+() .-]{8,20}" required></div>
+          <div class="field"><label for="interest">관심 분야</label><select id="interest" name="interest"><option value="">선택해 주세요</option><option>홈페이지 구축·리뉴얼</option><option>소프트웨어 개발</option><option>IT 인프라·클라우드</option><option>기타 상담</option></select></div>
+          <label class="consent"><input type="checkbox" required><span>상담을 위한 개인정보 수집·이용에 동의합니다. <small>(시안용 문구이며 실제 운영 전 개인정보 처리 안내를 연결해 주세요.)</small></span></label>
+          <button class="button form-submit" type="submit">무료 상담 신청하기 <span aria-hidden="true">→</span></button>
+          <p class="form-hint">현재 시안에서는 입력 내용이 전송·저장되지 않습니다.</p>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">IT</span><span>아이티아이즈</span></a><p class="footer-copy">소상공인의 든든한 디지털 파트너</p></div>
+        <a class="button" href="#consultation">무료 상담 신청 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="footer-bottom">© 아이티아이즈. 이 페이지는 가상 브랜드를 위한 랜딩페이지 시안입니다.</div>
+    </div>
+  </footer>
+  <script>
+    // 이 시안은 입력 내용을 전송하지 않고, 필수 항목 입력만 확인합니다.
+    document.getElementById("consult-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!this.reportValidity()) return;
+      document.getElementById("form-message").textContent = "입력이 확인되었습니다. 실제 상담 접수를 위해서는 서버 연결이 필요합니다.";
+      this.reset();
+    });
+  </script>
+</body>
+</html>
