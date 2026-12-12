@@ -421,13 +421,18 @@
         if (json.response?.header?.resultCode !== "00" || !body?.items?.item) throw new Error(json.response?.header?.resultMsg || "예보 자료 없음");
         const items = body.items.item;
         const today = ymd(now);
-        const atToday = (category) => items.find((item) => item.category === category && item.fcstDate === today && item.fcstTime === "1200")?.fcstValue;
-        const sky = atToday("SKY");
-        const pty = atToday("PTY");
-        const temp = atToday("TMP") ?? atToday("TMN");
+        // 정오(12시) 자료가 없을 수도 있어 오늘 예보 중 현재 시각에 가장 가까운 SKY 발표 시각을 사용합니다.
+        const todaySky = items.filter((item) => item.category === "SKY" && item.fcstDate === today).sort((a, b) => a.fcstTime.localeCompare(b.fcstTime));
+        const currentHHMM = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+        const selectedForecast = todaySky.find((item) => item.fcstTime >= currentHHMM) || todaySky[todaySky.length - 1];
+        const forecastTime = selectedForecast?.fcstTime;
+        const atForecast = (category) => items.find((item) => item.category === category && item.fcstDate === today && item.fcstTime === forecastTime)?.fcstValue;
+        const sky = selectedForecast?.fcstValue;
+        const pty = atForecast("PTY");
+        const temp = atForecast("TMP") ?? atForecast("TMN");
         const skies = { "1": ["☀️", "맑음"], "3": ["⛅", "구름 많음"], "4": ["☁️", "흐림"] };
         const precip = { "1": ["🌧️", "비"], "2": ["🌨️", "비/눈"], "3": ["❄️", "눈"], "4": ["🌦️", "소나기"], "5": ["🌧️", "빗방울"], "6": ["🌨️", "빗방울/눈날림"], "7": ["🌨️", "눈날림"] };
-        const condition = (pty && pty !== "0" ? precip[pty] : null) || skies[sky] || ["🌤️", "예보 확인 중"];
+        const condition = (pty && pty !== "0" ? precip[pty] : null) || skies[sky] || ["🌡️", "기온"];
         weatherIconEl.textContent = condition[0];
         weatherSummaryEl.textContent = `${condition[1]}${temp ? ` · ${temp}°` : ""}`;
       } catch (error) {
