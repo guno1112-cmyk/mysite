@@ -44,6 +44,11 @@
     .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: white; background: linear-gradient(145deg, #d94852, #981e31); font-size: .8rem; letter-spacing: -.06em; }
     .nav-links { display: flex; align-items: center; gap: 27px; color: #536069; font-size: .9rem; font-weight: 600; }
     .nav-links a:hover { color: var(--red); }
+    .nav-weather { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; color: #536069; font-size: .78rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+    .nav-weather .weather-date { color: var(--muted); }
+    .nav-weather .weather-icon { font-size: 1rem; }
+    @media (max-width: 900px) { .nav { gap: 14px; } .nav-links { gap: 15px; } .nav-weather { font-size: .7rem; gap: 5px; } }
+    @media (max-width: 680px) { .nav { flex-wrap: wrap; justify-content: center; padding: 10px 0; } .nav-weather { order: 2; } .nav-links { order: 3; gap: 12px; font-size: .78rem; } }
     .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 21px; border: 0; border-radius: 9px; color: white; background: var(--red); box-shadow: 0 7px 18px rgb(181 43 58 / 18%); font-weight: 750; cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; }
     .button:hover { transform: translateY(-2px); background: var(--red-dark); box-shadow: 0 10px 24px rgb(181 43 58 / 24%); }
     .button.small { min-height: 42px; padding: 0 17px; font-size: .88rem; }
@@ -371,6 +376,67 @@
     </div>
   </footer>
   <script>
+    // 기상청 단기예보(getVilageFcst) 설정: 인증키를 아래 문자열에 입력하세요.
+    const WEATHER_API_KEY = "1ed15178a53c860e8cdb5f220c0ffbe1125dd5d8fd395064feca6fc9dcf7d2ec";
+    // 메뉴에서 '제품 소개' 항목 바로 앞에 날씨 정보를 생성합니다.
+    const productLink = [...document.querySelectorAll(".nav a, .nav-links a")].find((link) => link.textContent.trim().includes("제품"));
+    if (productLink && !document.getElementById("nav-weather")) {
+      const weather = document.createElement("div");
+      weather.className = "nav-weather";
+      weather.id = "nav-weather";
+      weather.setAttribute("role", "status");
+      weather.setAttribute("aria-live", "polite");
+      weather.innerHTML = '<span class="weather-date" id="weather-date"></span><span class="weather-icon" id="weather-icon" aria-hidden="true">🌤️</span><span id="weather-summary">날씨 불러오는 중</span>';
+      productLink.parentElement.insertBefore(weather, productLink);
+    }
+    const weatherDateEl = document.getElementById("weather-date");
+    const weatherSummaryEl = document.getElementById("weather-summary");
+    const weatherIconEl = document.getElementById("weather-icon");
+    const now = new Date();
+    const weekday = ["일", "월", "화", "수", "목", "금", "토"];
+    const dateText = `${now.getMonth() + 1}월 ${now.getDate()}일 (${weekday[now.getDay()]})`;
+    if (weatherDateEl) weatherDateEl.textContent = dateText;
+
+    async function loadTodayWeather() {
+      if (!weatherSummaryEl || WEATHER_API_KEY.startsWith("여기에_")) {
+        if (weatherSummaryEl) weatherSummaryEl.textContent = "인증키를 입력해 주세요";
+        return;
+      }
+      const ymd = (date) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
+      // 단기예보 발표 시각(기상청): 02, 05, 08, 11, 14, 17, 20, 23시. 발표 직후 자료 제공 지연을 고려해 10분 대기합니다.
+      const releaseHours = [2, 5, 8, 11, 14, 17, 20, 23];
+      const availableAt = new Date(now.getTime() - 10 * 60 * 1000);
+      let baseDate = new Date(availableAt);
+      let hour = -1;
+      for (const h of releaseHours) if (h <= availableAt.getHours()) hour = h;
+      if (hour < 0) { baseDate.setDate(baseDate.getDate() - 1); hour = 23; }
+      const baseTime = `${String(hour).padStart(2, "0")}00`;
+      // 예보 격자(서울 종로구 기준). 다른 지역은 nx, ny를 해당 위치에 맞게 바꾸세요.
+      const params = new URLSearchParams({ serviceKey: WEATHER_API_KEY, pageNo: "1", numOfRows: "1000", dataType: "JSON", base_date: ymd(baseDate), base_time: baseTime, nx: "60", ny: "127" });
+      try {
+        const response = await fetch(`https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?${params}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        const body = json.response?.body;
+        if (json.response?.header?.resultCode !== "00" || !body?.items?.item) throw new Error(json.response?.header?.resultMsg || "예보 자료 없음");
+        const items = body.items.item;
+        const today = ymd(now);
+        const atToday = (category) => items.find((item) => item.category === category && item.fcstDate === today && item.fcstTime === "1200")?.fcstValue;
+        const sky = atToday("SKY");
+        const pty = atToday("PTY");
+        const temp = atToday("TMP") ?? atToday("TMN");
+        const skies = { "1": ["☀️", "맑음"], "3": ["⛅", "구름 많음"], "4": ["☁️", "흐림"] };
+        const precip = { "1": ["🌧️", "비"], "2": ["🌨️", "비/눈"], "3": ["❄️", "눈"], "4": ["🌦️", "소나기"], "5": ["🌧️", "빗방울"], "6": ["🌨️", "빗방울/눈날림"], "7": ["🌨️", "눈날림"] };
+        const condition = (pty && pty !== "0" ? precip[pty] : null) || skies[sky] || ["🌤️", "예보 확인 중"];
+        weatherIconEl.textContent = condition[0];
+        weatherSummaryEl.textContent = `${condition[1]}${temp ? ` · ${temp}°` : ""}`;
+      } catch (error) {
+        weatherSummaryEl.textContent = "날씨 정보를 불러오지 못했습니다";
+        console.error("기상청 단기예보 조회 실패:", error);
+      }
+    }
+    loadTodayWeather();
+
     // 이 시안은 입력 내용을 전송하지 않고, 필수 항목 입력만 확인합니다.
     document.getElementById("consult-form").addEventListener("submit", function (event) {
       event.preventDefault();
